@@ -3,20 +3,8 @@ library("stringr")
 dat <- readLines("example.txt")
 dat <- readLines("input07.txt")
 
-pt1 <- str_extract(
-  dat[str_detect(dat, "^SHOVEL")],
-  "SHOVEL is between ([A-Z]+) and ([A-Z]+)",
-  group = 1
-)
-pt2 <- str_extract(
-  dat[str_detect(dat, "^SHOVEL")],
-  "SHOVEL is between ([A-Z]+) and ([A-Z]+)",
-  group = 2
-)
-
 # find the set of letters that will get us back to one with a known position
-
-find_sequence <- function(pt, dat) {
+find_position <- function(pt, dat) {
   sequence <- c()
   loc <- dat[str_detect(dat, paste0("^", pt, " "))]
   if (str_detect(loc, "at [0-9]+,[0-9]+$")) {
@@ -26,12 +14,12 @@ find_sequence <- function(pt, dat) {
     a <- str_extract(loc, " ([A-Z]+) ", group = 1)
     b <- str_extract(loc, "[A-Z]+$")
 
-    return(find_halfway(find_sequence(a, dat), find_sequence(b, dat)))
+    return(find_halfway(find_position(a, dat), find_position(b, dat)))
   }
   if (str_detect(loc, "from")) {
     coords <- str_extract(loc, "[-+][0-9]+,[-+][0-9]+")
     source <- str_extract(loc, "[A-Z]+$")
-    return(move(coords, find_sequence(source, dat)))
+    return(move(coords, find_position(source, dat)))
   }
 }
 
@@ -46,4 +34,4 @@ move <- function(dir, start) {
   paste0(coords, collapse = ",")
 }
 
-find_halfway(find_sequence(pt1, dat), find_sequence(pt2, dat))
+find_position("SHOVEL", dat)
